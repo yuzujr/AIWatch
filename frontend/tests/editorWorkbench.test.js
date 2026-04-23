@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
 
 import { buildProjectGraph } from '../src/stores/projectGraph.js'
 import { buildNodeTreeModel } from '../src/composables/useNodeTree.js'
@@ -61,6 +62,20 @@ test('buildProjectGraph builds parent-child mappings and frame buckets', () => {
   assert.deepEqual(graph.resultIdsByFrame.get(9), [20])
 })
 
+test('buildProjectGraph derives project-local display indexes from sorted results', () => {
+  const graph = buildProjectGraph([
+    { ...childB, id: 52 },
+    { ...root, id: 41, parent_result_id: null },
+    { ...grandChild, id: 67, parent_result_id: 52 },
+    { ...childA, id: 58, parent_result_id: 41 }
+  ])
+
+  assert.equal(graph.displayIndexById.get(41), 1)
+  assert.equal(graph.displayIndexById.get(52), 2)
+  assert.equal(graph.displayIndexById.get(58), 3)
+  assert.equal(graph.displayIndexById.get(67), 4)
+})
+
 test('buildNodeTreeModel keeps current node locatable and derives compare targets', () => {
   const graph = buildProjectGraph([root, childA, childB, grandChild])
   const model = buildNodeTreeModel({
@@ -72,7 +87,10 @@ test('buildNodeTreeModel keeps current node locatable and derives compare target
   })
 
   assert.equal(model.currentNode.id, 13)
+  assert.equal(model.currentNode.display_index, 4)
+  assert.equal(model.currentNode.display_label, 'N4')
   assert.equal(model.currentParent.id, 11)
+  assert.equal(model.currentParent.display_label, 'N2')
   assert.deepEqual(model.currentPathIds, [10, 11, 13])
   assert.deepEqual(model.currentChildIds, [])
   assert.equal(model.workingImageUrl, '/grand-child.png')
@@ -83,9 +101,10 @@ test('buildNodeTreeModel keeps current node locatable and derives compare target
   assert.deepEqual(
     model.tree.map((item) => ({
       id: item.id,
+      displayLabel: item.display_label,
       children: item.children.map((child) => child.id),
     })),
-    [{ id: 10, children: [11, 12] }]
+    [{ id: 10, displayLabel: 'N1', children: [11, 12] }]
   )
 })
 
@@ -110,4 +129,35 @@ test('resolveEditorLayout locks workbench breakpoints for desktop widths', () =>
   assert.equal(resolveEditorLayout(1280), 'balanced')
   assert.equal(resolveEditorLayout(1024), 'compact')
   assert.equal(resolveEditorLayout(900), 'stacked')
+})
+
+test('editor chrome avoids redundant context copy and defines readable frame select styles', async () => {
+  const [
+    toolbarSource,
+    treePanelSource,
+    canvasStageSource,
+    inspectorPanelSource,
+    branchComposerSource,
+    frameSelectSource
+  ] = await Promise.all([
+    readFile(new URL('../src/components/editor/EditorToolbar.vue', import.meta.url), 'utf8'),
+    readFile(new URL('../src/components/editor/NodeTreePanel.vue', import.meta.url), 'utf8'),
+    readFile(new URL('../src/components/editor/CanvasStage.vue', import.meta.url), 'utf8'),
+    readFile(new URL('../src/components/editor/InspectorPanel.vue', import.meta.url), 'utf8'),
+    readFile(new URL('../src/components/editor/BranchComposer.vue', import.meta.url), 'utf8'),
+    readFile(new URL('../src/components/editor/FrameSelect.vue', import.meta.url), 'utf8')
+  ])
+
+  assert.doesNotMatch(toolbarSource, /Node Workspace/)
+  assert.doesNotMatch(toolbarSource, /节点 #\$\{currentNode\.id\}/)
+  assert.doesNotMatch(toolbarSource, /\{\{ nodeCount \}\} 节点/)
+  assert.doesNotMatch(treePanelSource, /帧 #\{\{ currentFrame\.frame_index \}\}/)
+  assert.doesNotMatch(canvasStageSource, /currentNode \? `节点 #\$\{currentNode\.id\}` : '源素材'/)
+  assert.doesNotMatch(inspectorPanelSource, /帧上下文/)
+  assert.doesNotMatch(branchComposerSource, /基于节点 #\$\{currentNode\.id\}/)
+  assert.match(toolbarSource, /import FrameSelect from '\.\/FrameSelect\.vue'/)
+  assert.doesNotMatch(toolbarSource, /editor-toolbar__field-label/)
+  assert.doesNotMatch(toolbarSource, /<select class="editor-toolbar__select"/)
+  assert.match(frameSelectSource, /frame-select__menu/)
+  assert.match(frameSelectSource, /frame-select__option\.active/)
 })

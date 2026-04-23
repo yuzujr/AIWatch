@@ -1,10 +1,7 @@
 <template>
   <aside class="inspector-panel-v2">
     <header class="inspector-panel-v2__header">
-      <div>
-        <div class="inspector-panel-v2__eyebrow">Inspector</div>
-        <h2>{{ currentNode ? `节点 #${currentNode.id}` : '源素材' }}</h2>
-      </div>
+      <h2>{{ currentNode?.display_label || '源素材' }}</h2>
       <span class="inspector-panel-v2__status" :class="{ active: processing }">
         {{ processing ? '处理中' : '就绪' }}
       </span>
@@ -43,7 +40,6 @@ const props = defineProps({
   currentNode: { type: Object, default: null },
   parentNode: { type: Object, default: null },
   currentChildrenCount: { type: Number, default: 0 },
-  currentFrame: { type: Object, default: null },
   selection: { type: Object, default: null },
   processing: { type: Boolean, default: false },
   error: { type: String, default: '' }
@@ -52,12 +48,10 @@ const props = defineProps({
 defineEmits(['submit'])
 
 const stats = computed(() => [
-  { label: '锚点', value: props.parentNode ? `节点 #${props.parentNode.id}` : '源素材' },
+  { label: '锚点', value: props.parentNode?.display_label || '源素材' },
   { label: '子节点', value: String(props.currentChildrenCount) },
   { label: '创建时间', value: props.currentNode?.created_at ? formatBeijingDateTime(props.currentNode.created_at) : '--' },
-  { label: '当前选区', value: props.selection ? `${props.selection.width} × ${props.selection.height}` : '未框选' },
-  { label: '帧上下文', value: props.currentFrame ? `帧 #${props.currentFrame.frame_index}` : '图片模式' },
-  { label: '输出资源', value: props.currentNode?.output_url || '源素材' }
+  { label: '当前选区', value: props.selection ? `${props.selection.width} × ${props.selection.height}` : '未框选' }
 ])
 </script>
 
@@ -81,7 +75,6 @@ const stats = computed(() => [
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
 }
 
-.inspector-panel-v2__eyebrow,
 .inspector-panel-v2__section-label {
   color: rgba(124, 181, 255, 0.84);
   font-size: 11px;
@@ -90,7 +83,7 @@ const stats = computed(() => [
 }
 
 .inspector-panel-v2__header h2 {
-  margin: 6px 0 0;
+  margin: 0;
   font-size: 20px;
 }
 

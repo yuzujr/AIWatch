@@ -2,8 +2,8 @@
   <div class="app-shell" :class="{ 'app-shell--editor': isEditorRoute }">
     <div class="app-glow app-glow-left"></div>
     <div class="app-glow app-glow-right"></div>
-    <ProjectSidebar v-if="!isEditorRoute" />
     <main class="app-content" :class="{ 'app-content--editor': isEditorRoute }">
+      <AppTopbar v-if="!isEditorRoute" />
       <router-view />
     </main>
   </div>
@@ -12,7 +12,7 @@
 <script setup>
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
-import ProjectSidebar from './components/ProjectSidebar.vue'
+import AppTopbar from './components/AppTopbar.vue'
 
 const route = useRoute()
 const isEditorRoute = computed(() => route.meta.layout === 'editor')
@@ -25,6 +25,8 @@ const isEditorRoute = computed(() => route.meta.layout === 'editor')
 }
 
 .app-content--editor {
+  display: block;
+  gap: 0;
   height: 100dvh;
   min-height: 0;
   overflow: hidden;

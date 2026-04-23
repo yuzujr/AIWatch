@@ -13,9 +13,11 @@ export function buildProjectGraph(results = []) {
   const nodesById = new Map()
   const childrenByParent = new Map()
   const resultIdsByFrame = new Map()
+  const displayIndexById = new Map()
 
-  for (const node of sorted) {
+  for (const [index, node] of sorted.entries()) {
     nodesById.set(node.id, node)
+    displayIndexById.set(node.id, index + 1)
 
     const parentKey = node.parent_result_id ?? ROOT_PARENT_KEY
     if (!childrenByParent.has(parentKey)) {
@@ -34,6 +36,7 @@ export function buildProjectGraph(results = []) {
     nodesById,
     childrenByParent,
     resultIdsByFrame,
+    displayIndexById,
     rootIds: childrenByParent.get(ROOT_PARENT_KEY) || []
   }
 }

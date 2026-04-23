@@ -3,14 +3,14 @@
     class="node-card"
     :class="{ 'is-active': active, 'is-path': inPath && !active }"
     :style="cardStyle"
-    :title="node.prompt || `节点 #${node.id}`"
+    :title="node.prompt || node.display_label"
     @click="$emit('select', node.id)"
   >
     <span class="node-card__branch" aria-hidden="true"></span>
     <span class="node-card__dot" aria-hidden="true"></span>
     <div class="node-card__content">
       <div class="node-card__meta">
-        <strong>N{{ node.id }}</strong>
+        <strong>{{ node.display_label }}</strong>
         <span>{{ timestamp }}</span>
       </div>
       <div class="node-card__label">{{ node.prompt || '未命名分支' }}</div>

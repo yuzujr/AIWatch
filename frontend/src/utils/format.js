@@ -1,5 +1,18 @@
+function parseUtcTimestamp(value) {
+  if (!value) return null
+  if (value instanceof Date) return value
+
+  const raw = String(value)
+  const normalized = /(?:Z|[+-]\d{2}:\d{2})$/.test(raw) ? raw : `${raw}Z`
+  const parsed = new Date(normalized)
+
+  return Number.isNaN(parsed.getTime()) ? null : parsed
+}
+
 export function formatShortDateTime(value) {
   if (!value) return ''
+  const parsed = parseUtcTimestamp(value)
+  if (!parsed) return ''
 
   const formatter = new Intl.DateTimeFormat('zh-CN', {
     timeZone: 'Asia/Shanghai',
@@ -11,7 +24,7 @@ export function formatShortDateTime(value) {
   })
 
   const parts = Object.fromEntries(
-    formatter.formatToParts(new Date(value)).map((item) => [item.type, item.value])
+    formatter.formatToParts(parsed).map((item) => [item.type, item.value])
   )
 
   return `${parts.month}-${parts.day} ${parts.hour}:${parts.minute}`
@@ -19,6 +32,8 @@ export function formatShortDateTime(value) {
 
 export function formatBeijingDateTime(value) {
   if (!value) return ''
+  const parsed = parseUtcTimestamp(value)
+  if (!parsed) return ''
 
   const formatter = new Intl.DateTimeFormat('zh-CN', {
     timeZone: 'Asia/Shanghai',
@@ -31,7 +46,7 @@ export function formatBeijingDateTime(value) {
   })
 
   const parts = Object.fromEntries(
-    formatter.formatToParts(new Date(value)).map((item) => [item.type, item.value])
+    formatter.formatToParts(parsed).map((item) => [item.type, item.value])
   )
 
   return `${parts.year}-${parts.month}-${parts.day} ${parts.hour}:${parts.minute}`

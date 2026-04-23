@@ -1,10 +1,7 @@
 <template>
   <section class="canvas-stage-panel">
     <header class="canvas-stage-panel__header">
-      <div>
-        <div class="canvas-stage-panel__eyebrow">Canvas Stage</div>
-        <strong>{{ currentNode ? `节点 #${currentNode.id}` : '源素材' }}</strong>
-      </div>
+      <strong>画布</strong>
       <div class="canvas-stage-panel__meta">
         <span v-if="naturalSize.width" class="badge">{{ naturalSize.width }} × {{ naturalSize.height }}</span>
         <button class="secondary-btn" :disabled="mode !== 'node'" @click="clearSelection">清除框选</button>
@@ -99,7 +96,6 @@ const props = defineProps({
   imageUrl: { type: String, default: '' },
   beforeImageUrl: { type: String, default: '' },
   afterImageUrl: { type: String, default: '' },
-  currentNode: { type: Object, default: null },
   selection: { type: Object, default: null },
   zoom: { type: Number, default: 1 },
   mode: { type: String, default: 'node' },
@@ -159,13 +155,6 @@ const {
 
 .canvas-stage-panel__footer {
   border-top: 1px solid rgba(255, 255, 255, 0.06);
-}
-
-.canvas-stage-panel__eyebrow {
-  color: rgba(124, 181, 255, 0.84);
-  font-size: 11px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
 }
 
 .canvas-stage-panel__meta {

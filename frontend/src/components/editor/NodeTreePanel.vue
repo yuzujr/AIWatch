@@ -1,13 +1,9 @@
 <template>
   <aside class="node-tree-panel">
     <header class="node-tree-panel__header">
-      <div>
-        <div class="node-tree-panel__eyebrow">Node Tree</div>
-        <h2>节点树</h2>
-      </div>
+      <h2>节点树</h2>
       <div class="node-tree-panel__header-meta">
-        <span v-if="currentFrame" class="badge">帧 #{{ currentFrame.frame_index }}</span>
-        <span class="badge">{{ nodeCount }}</span>
+        <span class="badge">{{ nodeCount }} 个节点</span>
       </div>
     </header>
 
@@ -50,7 +46,6 @@ const props = defineProps({
   tree: { type: Array, default: () => [] },
   currentNodeId: { type: Number, default: null },
   currentPathIds: { type: Array, default: () => [] },
-  currentFrame: { type: Object, default: null },
   projectType: { type: String, default: 'image' },
   nodeCount: { type: Number, default: 0 }
 })
@@ -103,15 +98,8 @@ function flattenTree(list, bucket = []) {
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
 }
 
-.node-tree-panel__eyebrow {
-  color: rgba(124, 181, 255, 0.84);
-  font-size: 11px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-
 .node-tree-panel__header h2 {
-  margin: 6px 0 0;
+  margin: 0;
   font-size: 18px;
 }
 

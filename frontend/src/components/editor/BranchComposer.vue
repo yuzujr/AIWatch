@@ -1,9 +1,8 @@
 <template>
   <section class="branch-composer">
     <div class="branch-composer__header">
-      <div class="branch-composer__eyebrow">Branch Composer</div>
+      <strong>生成分支</strong>
       <div class="branch-composer__chips">
-        <span class="badge">{{ currentNode ? `基于节点 #${currentNode.id}` : '基于源素材' }}</span>
         <span class="badge" :class="{ 'branch-composer__chip-muted': !selection }">
           {{ selection ? `${selection.width} × ${selection.height}` : '未框选' }}
         </span>
@@ -82,13 +81,6 @@ function handleKeydown(event) {
   justify-content: space-between;
   gap: 10px;
   flex-wrap: wrap;
-}
-
-.branch-composer__eyebrow {
-  color: rgba(124, 181, 255, 0.84);
-  font-size: 11px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
 }
 
 .branch-composer__input {

@@ -1,6 +1,18 @@
 import { computed, unref } from 'vue'
 import { ROOT_PARENT_KEY } from '../stores/projectGraph.js'
 
+function decorateNode(graph, node) {
+  if (!node) return null
+
+  const displayIndex = graph.displayIndexById.get(node.id) || null
+
+  return {
+    ...node,
+    display_index: displayIndex,
+    display_label: displayIndex ? `N${displayIndex}` : 'N?'
+  }
+}
+
 function getChildrenForFrame(graph, parentKey, frameId) {
   return (graph.childrenByParent.get(parentKey) || [])
     .map((nodeId) => graph.nodesById.get(nodeId))
@@ -8,7 +20,8 @@ function getChildrenForFrame(graph, parentKey, frameId) {
 }
 
 function buildTreeBranch(graph, parentKey, frameId, currentNodeId, currentPathIds, depth = 0) {
-  return getChildrenForFrame(graph, parentKey, frameId).map((node) => {
+  return getChildrenForFrame(graph, parentKey, frameId).map((rawNode) => {
+    const node = decorateNode(graph, rawNode)
     const children = buildTreeBranch(graph, node.id, frameId, currentNodeId, currentPathIds, depth + 1)
 
     return {
@@ -47,9 +60,11 @@ export function buildNodeTreeModel({
     : project?.source_url || ''
 
   const rawCurrentNode = currentNodeId ? graph.nodesById.get(currentNodeId) || null : null
-  const currentNode = rawCurrentNode && rawCurrentNode.frame_id === currentFrameId ? rawCurrentNode : null
+  const currentNode = rawCurrentNode && rawCurrentNode.frame_id === currentFrameId
+    ? decorateNode(graph, rawCurrentNode)
+    : null
   const currentParent = currentNode?.parent_result_id
-    ? graph.nodesById.get(currentNode.parent_result_id) || null
+    ? decorateNode(graph, graph.nodesById.get(currentNode.parent_result_id) || null)
     : null
   const currentPathIds = buildCurrentPathIds(graph, currentNode)
   const tree = buildTreeBranch(
