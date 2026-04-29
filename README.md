@@ -6,10 +6,13 @@
 - 图片项目 / 视频项目创建
 - 图片 / 视频上传
 - 视频抽帧（占位实现，可接 ffmpeg）
-- 图片画布矩形选区
+- 图片画布选区工具：
+  - 矩形框选
+  - 画笔涂抹（不规则区域）
 - 视频帧列表与单帧编辑
 - 聊天记录持久化
 - 图片 / 帧局部编辑占位接口（`fake_ai_edit`）
+- 节点切换时恢复该节点对应选区（包含涂抹轨迹）
 
 ## 目录
 - `frontend/` Vue3 前端
@@ -88,3 +91,6 @@ PY
 - 当前视频抽帧实现为占位：上传视频后会自动生成几张示例帧图，便于前端流程演示。
 - 真实接入时，你可以在 `backend/services/frame_service.py` 中替换为 ffmpeg 抽帧。
 - AI 编辑能力当前通过 `fake_ai_edit` 模拟，可在 `backend/services/image_edit_service.py` 中替换成真实模型或远端推理服务。
+- `selection` 支持两种类型：
+  - `type: "rect"`：规则矩形选区（`x/y/width/height`）
+  - `type: "brush"`：不规则涂抹选区（`x/y/width/height` + `points` + `brush_radius`）
