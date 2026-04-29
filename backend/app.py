@@ -1,7 +1,7 @@
 from flask import Flask, jsonify
 from flask_cors import CORS
 from sqlalchemy import inspect, text
-from config import Config
+from config import Config, BASE_DIR, DATABASE_DIR, DATABASE_PATH
 from models import db
 from routes.project_routes import project_bp
 from routes.edit_routes import edit_bp
@@ -22,6 +22,20 @@ def ensure_edit_result_schema() -> None:
 def create_app() -> Flask:
     app = Flask(__name__, static_folder='static', static_url_path='/static')
     app.config.from_object(Config)
+
+    # 统一用 pathlib 构建并确保目录存在（避免 sqlite 无法创建文件）
+    DATABASE_DIR.mkdir(parents=True, exist_ok=True)
+
+    sqlite_uri = f"sqlite:///{DATABASE_PATH.resolve().as_posix()}"
+    app.config['SQLALCHEMY_DATABASE_URI'] = sqlite_uri
+
+    # 调试信息：确认最终数据库路径和目录权限
+    print(f"[DB DEBUG] BASE_DIR={BASE_DIR}")
+    print(f"[DB DEBUG] DATABASE_DIR={DATABASE_DIR.resolve()}")
+    print(f"[DB DEBUG] DATABASE_PATH={DATABASE_PATH.resolve()}")
+    print(f"[DB DEBUG] SQLALCHEMY_DATABASE_URI={app.config['SQLALCHEMY_DATABASE_URI']}")
+    print(f"[DB DEBUG] DATABASE_DIR_EXISTS={DATABASE_DIR.exists()}")
+    print(f"[DB DEBUG] DATABASE_DIR_IS_DIR={DATABASE_DIR.is_dir()}")
 
     CORS(app)
     db.init_app(app)

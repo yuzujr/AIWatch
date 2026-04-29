@@ -34,6 +34,56 @@ python app.py
 
 默认后端地址：`http://127.0.0.1:5000`
 
+## 数据库（SQLite + Flask-SQLAlchemy）
+
+后端已改为使用 `pathlib` + 绝对路径，数据库文件固定为：
+- `backend/database/app.db`
+
+应用启动时会自动执行：
+- `mkdir(parents=True, exist_ok=True)` 创建 `backend/database` 目录
+- 打印数据库调试信息（最终 URI、目录是否存在、路径是否正确）
+
+`SQLALCHEMY_DATABASE_URI` 实际格式为：
+- `sqlite:////absolute/path/to/backend/database/app.db`
+
+说明：
+- 这是标准 SQLite 绝对路径写法（4 个 `/`，其中前 3 个属于协议，最后 1 个是绝对路径开头）。
+- 不依赖当前工作目录，避免 `python seed.py` 与 `python app.py` 在不同 cwd 下指向不同文件。
+
+## 常见报错排查
+
+当出现：
+- `sqlite3.OperationalError: unable to open database file`
+
+优先检查：
+1. `SQLALCHEMY_DATABASE_URI` 是否为绝对路径
+2. 数据库父目录是否存在（本项目会自动创建）
+3. 当前用户对数据库目录是否有写权限
+4. 路径是否写到了错误目录（如误把 `database` 和 `instance` 混用）
+
+## 如何确认 SQLite 本身是否正常
+
+进入 `backend` 目录后执行：
+
+```bash
+python - << 'PY'
+import sqlite3
+from pathlib import Path
+
+p = Path('database') / 'sqlite_self_test.db'
+p.parent.mkdir(parents=True, exist_ok=True)
+conn = sqlite3.connect(p)
+conn.execute('CREATE TABLE IF NOT EXISTS t (id INTEGER PRIMARY KEY, name TEXT)')
+conn.execute("INSERT INTO t(name) VALUES ('ok')")
+conn.commit()
+rows = conn.execute('SELECT COUNT(*) FROM t').fetchone()
+conn.close()
+print('sqlite3 self test ok, rows =', rows[0], 'path =', p.resolve())
+PY
+```
+
+如果该脚本成功，说明 sqlite3 模块和文件系统写入都正常，问题通常在 Flask 配置路径或目录权限。
+
 ## 说明
 - 当前视频抽帧实现为占位：上传视频后会自动生成几张示例帧图，便于前端流程演示。
 - 真实接入时，你可以在 `backend/services/frame_service.py` 中替换为 ffmpeg 抽帧。
