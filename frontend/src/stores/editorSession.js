@@ -27,7 +27,6 @@ export const useEditorSessionStore = defineStore('editorSession', {
     },
     setSelectionTool(tool) {
       this.selectionTool = tool === 'brush' ? 'brush' : 'rect'
-      this.selection = null
     },
     clearSelection() {
       this.selection = null

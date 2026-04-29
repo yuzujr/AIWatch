@@ -89,6 +89,31 @@ const {
 
 const canCompare = computed(() => Boolean(currentNode.value))
 
+function parseSelectionJson(selectionJson) {
+  if (!selectionJson) return null
+  try {
+    const parsed = JSON.parse(selectionJson)
+    if (!parsed || typeof parsed !== 'object') return null
+    return parsed
+  } catch {
+    return null
+  }
+}
+
+watch(
+  currentNode,
+  (node) => {
+    const parsedSelection = parseSelectionJson(node?.selection_json)
+    editorSession.setSelection(parsedSelection)
+    if (parsedSelection?.type === 'brush') {
+      editorSession.setSelectionTool('brush')
+    } else {
+      editorSession.setSelectionTool('rect')
+    }
+  },
+  { immediate: true }
+)
+
 watch(
   projectId,
   () => {

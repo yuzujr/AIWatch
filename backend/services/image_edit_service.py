@@ -83,7 +83,14 @@ def fake_ai_edit(input_path: Path, selection: dict, prompt: str, project_id: int
             image.paste(edited_region, (x, y))
 
         draw = ImageDraw.Draw(image)
-        draw.rectangle((x, y, x + w, y + h), outline=(79, 140, 255), width=3)
+        if selection_type == 'brush':
+            radius = int(selection.get('brush_radius', 8))
+            points = [(int(p['x']), int(p['y'])) for p in selection['points']]
+            draw.line(points, fill=(79, 140, 255), width=max(2, radius), joint='curve')
+            for px, py in points:
+                draw.ellipse((px - 2, py - 2, px + 2, py + 2), fill=(79, 140, 255))
+        else:
+            draw.rectangle((x, y, x + w, y + h), outline=(79, 140, 255), width=3)
         draw.text((x + 8, max(0, y - 24)), 'AI Edited', fill=(255, 255, 255))
 
         output_file_path, output_url = output_path(project_id, frame_id)
