@@ -4,7 +4,7 @@
       <strong>生成分支</strong>
       <div class="branch-composer__chips">
         <span class="badge" :class="{ 'branch-composer__chip-muted': !selection }">
-          {{ selection ? `${selection.width} × ${selection.height}` : '未框选' }}
+          {{ selection ? `${selection.type === 'brush' ? '涂抹' : '框选'} ${selection.width} × ${selection.height}` : '未选区' }}
         </span>
       </div>
     </div>

@@ -9,6 +9,7 @@ export const useEditorSessionStore = defineStore('editorSession', {
     currentNodeId: null,
     currentFrameId: null,
     selection: null,
+    selectionTool: 'rect',
     zoom: 1,
     mode: 'node',
     processing: false,
@@ -23,6 +24,10 @@ export const useEditorSessionStore = defineStore('editorSession', {
     },
     setSelection(selection) {
       this.selection = selection ?? null
+    },
+    setSelectionTool(tool) {
+      this.selectionTool = tool === 'brush' ? 'brush' : 'rect'
+      this.selection = null
     },
     clearSelection() {
       this.selection = null
@@ -50,6 +55,7 @@ export const useEditorSessionStore = defineStore('editorSession', {
     },
     resetContext() {
       this.selection = null
+      this.selectionTool = 'rect'
       this.mode = 'node'
       this.error = ''
     },
@@ -57,6 +63,7 @@ export const useEditorSessionStore = defineStore('editorSession', {
       this.currentNodeId = null
       this.currentFrameId = null
       this.selection = null
+      this.selectionTool = 'rect'
       this.zoom = 1
       this.mode = 'node'
       this.processing = false

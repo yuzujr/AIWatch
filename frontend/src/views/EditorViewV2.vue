@@ -23,6 +23,7 @@
       :working-image-url="workingImageUrl"
       :compare-pair="comparePair"
       :selection="selection"
+      :selection-tool="selectionTool"
       :zoom="zoom"
       :mode="mode"
       :processing="processing"
@@ -32,6 +33,7 @@
       @select-node="selectNode"
       @select-source="selectSource"
       @update:selection="editorSession.setSelection"
+      @update:selection-tool="editorSession.setSelectionTool"
       @update:mode="setMode"
       @update:zoom="editorSession.setZoom"
       @zoom-in="editorSession.zoomIn"
@@ -61,7 +63,7 @@ const projectGraph = useProjectGraphStore()
 const editorSession = useEditorSessionStore()
 
 const { project, frames, graph } = storeToRefs(projectGraph)
-const { currentNodeId, currentFrameId, selection, zoom, mode, processing, error } = storeToRefs(editorSession)
+const { currentNodeId, currentFrameId, selection, selectionTool, zoom, mode, processing, error } = storeToRefs(editorSession)
 
 const loading = ref(true)
 const loadError = ref('')
@@ -169,7 +171,7 @@ async function handleSubmit(prompt) {
   }
 
   if (!selection.value) {
-    editorSession.setError('请先框选编辑区域')
+    editorSession.setError('请先选择编辑区域')
     return
   }
 

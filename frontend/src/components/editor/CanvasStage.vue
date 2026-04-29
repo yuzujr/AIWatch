@@ -4,7 +4,19 @@
       <strong>画布</strong>
       <div class="canvas-stage-panel__meta">
         <span v-if="naturalSize.width" class="badge">{{ naturalSize.width }} × {{ naturalSize.height }}</span>
-        <button class="secondary-btn" :disabled="mode !== 'node'" @click="clearSelection">清除框选</button>
+        <div v-if="mode === 'node'" class="canvas-stage-panel__tool-switch">
+          <button
+            class="canvas-stage-panel__tool-btn"
+            :class="{ active: selectionTool === 'rect' }"
+            @click="emit('update:selection-tool', 'rect')"
+          >框选</button>
+          <button
+            class="canvas-stage-panel__tool-btn"
+            :class="{ active: selectionTool === 'brush' }"
+            @click="emit('update:selection-tool', 'brush')"
+          >涂抹</button>
+        </div>
+        <button class="secondary-btn" :disabled="mode !== 'node'" @click="clearSelection">清除选区</button>
       </div>
     </header>
 
@@ -51,6 +63,21 @@
             @load="handleImageLoad"
           />
 
+          <svg
+            v-if="mode === 'node' && activeBrushOverlay"
+            class="canvas-stage-panel__brush-overlay"
+            :viewBox="`0 0 ${renderedSize.width} ${renderedSize.height}`"
+          >
+            <polyline
+              :points="activeBrushOverlay.points"
+              fill="none"
+              stroke="rgba(76, 141, 255, 0.6)"
+              :stroke-width="activeBrushOverlay.strokeWidth"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+
           <div
             v-if="mode === 'node' && activeRect"
             class="canvas-stage-panel__selection"
@@ -73,8 +100,11 @@
 
     <footer class="canvas-stage-panel__footer">
       <div class="canvas-stage-panel__status">
-        <span v-if="selection">x={{ selection.x }} y={{ selection.y }} w={{ selection.width }} h={{ selection.height }}</span>
-        <span v-else class="muted">未框选</span>
+        <span v-if="selection">
+          <template v-if="selection.type === 'brush'">涂抹选区 x={{ selection.x }} y={{ selection.y }} w={{ selection.width }} h={{ selection.height }}</template>
+          <template v-else>x={{ selection.x }} y={{ selection.y }} w={{ selection.width }} h={{ selection.height }}</template>
+        </span>
+        <span v-else class="muted">未选区</span>
       </div>
       <input
         v-if="mode === 'compare' && canCompare"
@@ -97,12 +127,13 @@ const props = defineProps({
   beforeImageUrl: { type: String, default: '' },
   afterImageUrl: { type: String, default: '' },
   selection: { type: Object, default: null },
+  selectionTool: { type: String, default: 'rect' },
   zoom: { type: Number, default: 1 },
   mode: { type: String, default: 'node' },
   canCompare: { type: Boolean, default: false }
 })
 
-const emit = defineEmits(['update:selection', 'update:zoom'])
+const emit = defineEmits(['update:selection', 'update:selection-tool', 'update:zoom'])
 
 const {
   viewportRef,
@@ -111,7 +142,9 @@ const {
   surfaceStyle,
   imageStyle,
   naturalSize,
+  renderedSize,
   activeRect,
+  activeBrushOverlay,
   compareSlider,
   clearSelection,
   handleImageLoad,
@@ -124,6 +157,7 @@ const {
   selection: toRef(props, 'selection'),
   zoom: toRef(props, 'zoom'),
   mode: toRef(props, 'mode'),
+  selectionTool: toRef(props, 'selectionTool'),
   onSelectionChange: (value) => emit('update:selection', value),
   onZoomChange: (value) => emit('update:zoom', value)
 })
@@ -222,6 +256,35 @@ const {
   background: rgba(76, 141, 255, 0.12);
   box-shadow: 0 0 0 9999px rgba(8, 11, 17, 0.24);
   pointer-events: none;
+}
+
+.canvas-stage-panel__brush-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.canvas-stage-panel__tool-switch {
+  display: inline-flex;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  padding: 3px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.canvas-stage-panel__tool-btn {
+  border: 0;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.74);
+  font-size: 12px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.canvas-stage-panel__tool-btn.active {
+  background: rgba(76, 141, 255, 0.22);
+  color: #fff;
 }
 
 .canvas-stage-panel__selection-label {

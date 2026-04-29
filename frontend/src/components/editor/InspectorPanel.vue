@@ -51,7 +51,7 @@ const stats = computed(() => [
   { label: '锚点', value: props.parentNode?.display_label || '源素材' },
   { label: '子节点', value: String(props.currentChildrenCount) },
   { label: '创建时间', value: props.currentNode?.created_at ? formatBeijingDateTime(props.currentNode.created_at) : '--' },
-  { label: '当前选区', value: props.selection ? `${props.selection.width} × ${props.selection.height}` : '未框选' }
+  { label: '当前选区', value: props.selection ? `${props.selection.type === 'brush' ? '涂抹' : '框选'} ${props.selection.width} × ${props.selection.height}` : '未选区' }
 ])
 </script>
 

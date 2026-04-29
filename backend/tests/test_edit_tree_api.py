@@ -95,6 +95,33 @@ class EditTreeApiTestCase(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(len(response.get_json()['data']), 25)
 
+    def test_brush_selection_can_create_edit_result(self):
+        response = self.client.post('/api/edit/image', json={
+            'project_id': self.project.id,
+            'parent_result_id': None,
+            'selection': {
+                'type': 'brush',
+                'x': 8,
+                'y': 8,
+                'width': 34,
+                'height': 34,
+                'brush_radius': 6,
+                'points': [
+                    {'x': 12, 'y': 12},
+                    {'x': 20, 'y': 18},
+                    {'x': 30, 'y': 24},
+                ],
+            },
+            'prompt': 'blur'
+        })
+        self.assertEqual(response.status_code, 200)
+
+        result = EditResult.query.order_by(EditResult.id.desc()).first()
+        self.assertIsNotNone(result)
+        payload = json.loads(result.selection_json)
+        self.assertEqual(payload.get('type'), 'brush')
+        self.assertGreaterEqual(len(payload.get('points', [])), 2)
+
 
 if __name__ == '__main__':
     unittest.main()

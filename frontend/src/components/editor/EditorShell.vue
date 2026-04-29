@@ -30,10 +30,12 @@
         :before-image-url="comparePair.beforeUrl"
         :after-image-url="comparePair.afterUrl"
         :selection="selection"
+        :selection-tool="selectionTool"
         :zoom="zoom"
         :mode="mode"
         :can-compare="canCompare"
         @update:selection="$emit('update:selection', $event)"
+        @update:selection-tool="$emit('update:selection-tool', $event)"
         @update:zoom="$emit('update:zoom', $event)"
       />
 
@@ -73,6 +75,7 @@ defineProps({
     default: () => ({ beforeUrl: '', afterUrl: '' })
   },
   selection: { type: Object, default: null },
+  selectionTool: { type: String, default: 'rect' },
   zoom: { type: Number, default: 1 },
   mode: { type: String, default: 'node' },
   processing: { type: Boolean, default: false },
@@ -85,6 +88,7 @@ defineEmits([
   'select-node',
   'select-source',
   'update:selection',
+  'update:selection-tool',
   'update:mode',
   'update:zoom',
   'zoom-in',
