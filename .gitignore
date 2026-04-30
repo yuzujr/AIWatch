@@ -12,3 +12,4 @@ backend/static/outputs/*
 .codex
 .envrc
 
+backend/datebase/
