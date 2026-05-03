@@ -14,7 +14,8 @@ const router = createRouter({
       component: EditorViewV2,
       props: true,
       meta: { layout: 'editor' }
-    }
+    },
+    { path: '/:pathMatch(.*)*', redirect: '/projects' }
   ]
 })
 

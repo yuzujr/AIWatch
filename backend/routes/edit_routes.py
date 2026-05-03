@@ -1,6 +1,5 @@
 import json
 import mimetypes
-from pathlib import Path
 
 from flask import Blueprint, request, send_file
 
