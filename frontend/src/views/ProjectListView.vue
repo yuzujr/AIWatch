@@ -16,12 +16,37 @@
       @update:keyword="keyword = $event"
       @update:filter="filter = $event"
       @delete="openDeleteModal"
+      @rename="openRenameModal"
     />
+
+    <section v-if="renameTarget" class="modal-backdrop" @click.self="closeRenameModal">
+      <article class="modal-card">
+        <div class="hero-kicker">重命名项目</div>
+        <h2 class="modal-title">修改项目名称</h2>
+        <input
+          ref="renameInputRef"
+          v-model="renameDraft"
+          type="text"
+          class="rename-input"
+          placeholder="输入新名称"
+          maxlength="255"
+          @keydown.enter="confirmRename"
+          @keydown.escape="closeRenameModal"
+        />
+        <div v-if="renameError" class="inline-error">{{ renameError }}</div>
+        <div class="split-actions">
+          <button class="secondary-btn" :disabled="renaming" @click="closeRenameModal">取消</button>
+          <button class="primary-btn" :disabled="renaming || !renameDraft.trim()" @click="confirmRename">
+            {{ renaming ? '保存中...' : '确认' }}
+          </button>
+        </div>
+      </article>
+    </section>
 
     <section v-if="deleteTarget" class="modal-backdrop" @click.self="closeDeleteModal">
       <article class="modal-card">
         <div class="hero-kicker">删除项目</div>
-        <h2 class="modal-title">确认删除“{{ deleteTarget.name }}”吗？</h2>
+        <h2 class="modal-title">确认删除"{{ deleteTarget.name }}"吗？</h2>
         <p class="page-lead modal-copy">项目、结果、帧记录和本地素材文件都会被一起删除，这个操作不能撤销。</p>
         <div v-if="deleteError" class="inline-error">{{ deleteError }}</div>
         <div class="split-actions">
@@ -36,7 +61,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from 'vue'
+import { computed, nextTick, onMounted, ref } from 'vue'
 import ProjectLaunchHero from '../components/projects/ProjectLaunchHero.vue'
 import ProjectGallery from '../components/projects/ProjectGallery.vue'
 import { useProjectStore } from '../stores/project.js'
@@ -48,6 +73,11 @@ const filter = ref('all')
 const deleteTarget = ref(null)
 const deleteError = ref('')
 const deleting = ref(false)
+const renameTarget = ref(null)
+const renameDraft = ref('')
+const renameError = ref('')
+const renaming = ref(false)
+const renameInputRef = ref(null)
 
 const filterOptions = [
   { label: '全部', value: 'all' },
@@ -88,11 +118,61 @@ async function confirmDelete() {
     deleting.value = false
   }
 }
+
+function openRenameModal(project) {
+  renameTarget.value = project
+  renameDraft.value = project.name
+  renameError.value = ''
+  nextTick(() => {
+    renameInputRef.value?.select()
+  })
+}
+
+function closeRenameModal() {
+  renameTarget.value = null
+  renameDraft.value = ''
+  renameError.value = ''
+}
+
+async function confirmRename() {
+  if (!renameTarget.value) return
+  const name = renameDraft.value.trim()
+  if (!name) return
+
+  renaming.value = true
+  renameError.value = ''
+
+  try {
+    await store.rename(renameTarget.value.id, name)
+    closeRenameModal()
+  } catch (error) {
+    renameError.value = error.message || '重命名失败'
+  } finally {
+    renaming.value = false
+  }
+}
 </script>
 
 <style scoped>
 .page-stack--wide {
   width: min(1480px, 100%);
   max-width: none;
+}
+
+.rename-input {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 15px;
+  margin: 12px 0;
+}
+
+.rename-input:focus {
+  outline: none;
+  border-color: rgba(76, 141, 255, 0.45);
+  box-shadow: 0 0 0 4px rgba(76, 141, 255, 0.12);
 }
 </style>

@@ -209,6 +209,22 @@ def list_results(project_id: int):
     ])
 
 
+@project_bp.patch('/api/projects/<int:project_id>')
+def rename_project(project_id: int):
+    project, error = get_project_or_404(project_id)
+    if error:
+        return error
+
+    payload = request.get_json(force=True)
+    name = (payload.get('name') or '').strip()
+    if not name:
+        return fail('项目名称不能为空')
+
+    project.name = name
+    db.session.commit()
+    return success({'id': project.id, 'name': project.name})
+
+
 @project_bp.delete('/api/projects/<int:project_id>')
 def delete_project(project_id: int):
     project, error = get_project_or_404(project_id)

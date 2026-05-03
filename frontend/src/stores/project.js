@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { createProject, deleteProject, getProjectDetail, getProjects, getFrames, getResults } from '../api/project'
+import { createProject, deleteProject, getProjectDetail, getProjects, getFrames, getResults, renameProject } from '../api/project'
 
 export const useProjectStore = defineStore('project', {
   state: () => ({
@@ -30,6 +30,17 @@ export const useProjectStore = defineStore('project', {
         this.currentProject = null
         this.frames = []
         this.results = []
+      }
+      return res.data
+    },
+    async rename(projectId, name) {
+      const res = await renameProject(projectId, name)
+      const project = this.projects.find((item) => item.id === projectId)
+      if (project) {
+        project.name = res.data.name
+      }
+      if (this.currentProject?.id === projectId) {
+        this.currentProject.name = res.data.name
       }
       return res.data
     },

@@ -56,6 +56,7 @@
               <span class="muted">{{ item.project.source_url ? '素材已就绪' : '等待上传素材' }}</span>
               <div class="split-actions">
                 <router-link :to="`/projects/${item.project.id}/editor`" class="secondary-btn">进入</router-link>
+                <button class="secondary-btn" @click="$emit('rename', item.project)">重命名</button>
                 <button class="danger-btn" @click="$emit('delete', item.project)">删除</button>
               </div>
             </div>
@@ -83,7 +84,7 @@ defineProps({
   filterOptions: { type: Array, default: () => [] }
 })
 
-defineEmits(['update:keyword', 'update:filter', 'delete'])
+defineEmits(['update:keyword', 'update:filter', 'delete', 'rename'])
 
 function projectInitial(name) {
   return (name || 'P').trim().slice(0, 1).toUpperCase()
