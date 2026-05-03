@@ -2,9 +2,17 @@
   <aside class="inspector-panel-v2">
     <header class="inspector-panel-v2__header">
       <h2>{{ currentNode?.display_label || '源素材' }}</h2>
-      <span class="inspector-panel-v2__status" :class="{ active: processing }">
-        {{ processing ? '处理中' : '就绪' }}
-      </span>
+      <div class="inspector-panel-v2__header-actions">
+        <button
+          v-if="currentNode?.id"
+          class="inspector-panel-v2__download-btn"
+          title="下载当前结果"
+          @click="handleDownload"
+        >↓</button>
+        <span class="inspector-panel-v2__status" :class="{ active: processing }">
+          {{ processing ? '处理中' : '就绪' }}
+        </span>
+      </div>
     </header>
 
     <div class="inspector-panel-v2__scroll">
@@ -34,6 +42,7 @@
 <script setup>
 import { computed } from 'vue'
 import { formatBeijingDateTime } from '../../utils/format.js'
+import { downloadResult } from '../../api/edit.js'
 import BranchComposer from './BranchComposer.vue'
 
 const props = defineProps({
@@ -46,6 +55,23 @@ const props = defineProps({
 })
 
 defineEmits(['submit'])
+
+async function handleDownload() {
+  if (!props.currentNode?.id) return
+  try {
+    const blob = await downloadResult(props.currentNode.id)
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = props.currentNode.output_url?.split('/').pop() || 'result.png'
+    document.body.appendChild(a)
+    a.click()
+    document.body.removeChild(a)
+    URL.revokeObjectURL(url)
+  } catch {
+    // download failed silently
+  }
+}
 
 const stats = computed(() => [
   { label: '锚点', value: props.parentNode?.display_label || '源素材' },
@@ -73,6 +99,34 @@ const stats = computed(() => [
   gap: 12px;
   padding: 16px 18px 14px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.inspector-panel-v2__header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.inspector-panel-v2__download-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+
+.inspector-panel-v2__download-btn:hover {
+  background: rgba(76, 141, 255, 0.16);
+  border-color: rgba(76, 141, 255, 0.32);
+  color: #dbe9ff;
 }
 
 .inspector-panel-v2__section-label {
