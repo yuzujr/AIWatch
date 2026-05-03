@@ -5,10 +5,17 @@
       <div class="inspector-panel-v2__header-actions">
         <button
           v-if="currentNode?.id"
-          class="inspector-panel-v2__download-btn"
+          class="inspector-panel-v2__icon-btn"
           title="下载当前结果"
           @click="handleDownload"
         >↓</button>
+        <button
+          v-if="currentNode?.id"
+          class="inspector-panel-v2__icon-btn inspector-panel-v2__delete-btn"
+          title="删除此节点"
+          :disabled="currentChildrenCount > 0"
+          @click="handleDelete"
+        >✕</button>
         <span class="inspector-panel-v2__status" :class="{ active: processing }">
           {{ processing ? '处理中' : '就绪' }}
         </span>
@@ -43,7 +50,7 @@
 <script setup>
 import { computed } from 'vue'
 import { formatBeijingDateTime } from '../../utils/format.js'
-import { downloadResult } from '../../api/edit.js'
+import { downloadResult, deleteResult } from '../../api/edit.js'
 import BranchComposer from './BranchComposer.vue'
 
 const props = defineProps({
@@ -56,7 +63,7 @@ const props = defineProps({
   error: { type: String, default: '' }
 })
 
-defineEmits(['submit'])
+const emit = defineEmits(['submit', 'delete-node'])
 
 async function handleDownload() {
   if (!props.currentNode?.id) return
@@ -72,6 +79,17 @@ async function handleDownload() {
     URL.revokeObjectURL(url)
   } catch {
     // download failed silently
+  }
+}
+
+async function handleDelete() {
+  if (!props.currentNode?.id) return
+  if (props.currentChildrenCount > 0) return
+  try {
+    const res = await deleteResult(props.currentNode.id)
+    emit('delete-node', { id: props.currentNode.id, parent_result_id: res.data?.parent_result_id ?? null })
+  } catch {
+    // delete failed silently
   }
 }
 
@@ -110,7 +128,7 @@ const stats = computed(() => [
   flex-shrink: 0;
 }
 
-.inspector-panel-v2__download-btn {
+.inspector-panel-v2__icon-btn {
   width: 30px;
   height: 30px;
   border-radius: 8px;
@@ -125,10 +143,21 @@ const stats = computed(() => [
   transition: background 0.18s ease, border-color 0.18s ease;
 }
 
-.inspector-panel-v2__download-btn:hover {
+.inspector-panel-v2__icon-btn:hover {
   background: rgba(76, 141, 255, 0.16);
   border-color: rgba(76, 141, 255, 0.32);
   color: #dbe9ff;
+}
+
+.inspector-panel-v2__delete-btn:hover:not(:disabled) {
+  background: rgba(255, 100, 100, 0.14);
+  border-color: rgba(255, 100, 100, 0.3);
+  color: #ff9fb0;
+}
+
+.inspector-panel-v2__delete-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
 }
 
 .inspector-panel-v2__section-label {

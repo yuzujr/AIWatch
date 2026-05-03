@@ -40,6 +40,7 @@
       @zoom-out="editorSession.zoomOut"
       @reset-zoom="editorSession.resetZoom"
       @submit="handleSubmit"
+      @delete-node="handleDeleteNode"
     />
   </section>
   <section v-else class="section-panel editor-view-state">当前没有可用项目。</section>
@@ -182,6 +183,13 @@ function selectSource() {
 function setMode(nextMode) {
   if (nextMode === 'compare' && !canCompare.value) return
   editorSession.setMode(nextMode)
+}
+
+async function handleDeleteNode({ parent_result_id }) {
+  await projectStore.fetchResults(projectId.value)
+  projectGraph.setResults(projectStore.results)
+  editorSession.setCurrentNodeId(parent_result_id ?? null)
+  editorSession.resetContext()
 }
 
 async function handleSubmit(prompt) {

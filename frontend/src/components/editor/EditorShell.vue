@@ -48,6 +48,7 @@
         :processing="processing"
         :error="error"
         @submit="$emit('submit', $event)"
+        @delete-node="$emit('delete-node', $event)"
       />
     </div>
   </div>
@@ -95,7 +96,8 @@ defineEmits([
   'zoom-in',
   'zoom-out',
   'reset-zoom',
-  'submit'
+  'submit',
+  'delete-node'
 ])
 
 const { layoutMode } = useEditorLayout()

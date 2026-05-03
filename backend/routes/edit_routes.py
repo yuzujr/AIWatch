@@ -154,3 +154,26 @@ def download_result(result_id: int):
         as_attachment=True,
         download_name=download_name,
     )
+
+
+@edit_bp.delete('/api/edit/results/<int:result_id>')
+def delete_result(result_id: int):
+    result = db.session.get(EditResult, result_id)
+    if not result:
+        return fail('编辑结果不存在', 404)
+
+    children = EditResult.query.filter_by(parent_result_id=result_id).count()
+    if children > 0:
+        return fail(f'该节点下有 {children} 个子节点，请先删除子节点', 409)
+
+    parent_id = result.parent_result_id
+
+    try:
+        file_path = local_path_from_url(result.output_url)
+        file_path.unlink(missing_ok=True)
+    except ValueError:
+        pass
+
+    db.session.delete(result)
+    db.session.commit()
+    return success({'id': result_id, 'parent_result_id': parent_id}, '节点已删除')
