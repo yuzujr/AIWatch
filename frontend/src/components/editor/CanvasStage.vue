@@ -119,7 +119,7 @@
 </template>
 
 <script setup>
-import { computed, toRef } from 'vue'
+import { toRef } from 'vue'
 import { useCanvasSelection } from '../../composables/useCanvasSelection.js'
 
 const props = defineProps({

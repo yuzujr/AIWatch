@@ -2,9 +2,9 @@ import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
 
 export const ROOT_PARENT_KEY = 'root'
-export const IMAGE_FRAME_KEY = 'image'
+const IMAGE_FRAME_KEY = 'image'
 
-export function normalizeFrameKey(frameId) {
+function normalizeFrameKey(frameId) {
   return frameId ?? IMAGE_FRAME_KEY
 }
 
@@ -47,7 +47,6 @@ export const useProjectGraphStore = defineStore('projectGraph', () => {
   const results = ref([])
 
   const graph = computed(() => buildProjectGraph(results.value))
-  const framesById = computed(() => new Map(frames.value.map((frame) => [frame.id, frame])))
 
   function hydrate(payload = {}) {
     project.value = payload.project ?? null
@@ -57,16 +56,6 @@ export const useProjectGraphStore = defineStore('projectGraph', () => {
 
   function setResults(nextResults = []) {
     results.value = nextResults
-  }
-
-  function getNode(nodeId) {
-    if (!nodeId) return null
-    return graph.value.nodesById.get(nodeId) || null
-  }
-
-  function getFrame(frameId) {
-    if (!frameId) return null
-    return framesById.value.get(frameId) || null
   }
 
   function getFrameRootIds(frameId = null) {
@@ -87,11 +76,8 @@ export const useProjectGraphStore = defineStore('projectGraph', () => {
     frames,
     results,
     graph,
-    framesById,
     hydrate,
     setResults,
-    getNode,
-    getFrame,
     getFrameRootIds,
     reset
   }

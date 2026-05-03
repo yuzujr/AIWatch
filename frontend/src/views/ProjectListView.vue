@@ -154,11 +154,6 @@ async function confirmRename() {
 </script>
 
 <style scoped>
-.page-stack--wide {
-  width: min(1480px, 100%);
-  max-width: none;
-}
-
 .rename-input {
   width: 100%;
   padding: 12px 14px;

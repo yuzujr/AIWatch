@@ -150,11 +150,6 @@ async function submit() {
 </script>
 
 <style scoped>
-.page-stack--wide {
-  width: min(1480px, 100%);
-  max-width: none;
-}
-
 .create-page {
   display: grid;
   gap: 24px;

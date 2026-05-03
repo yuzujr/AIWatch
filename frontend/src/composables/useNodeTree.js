@@ -111,14 +111,12 @@ export function useNodeTree(options) {
   }))
 
   return {
-    model,
     tree: computed(() => model.value.tree),
     currentNode: computed(() => model.value.currentNode),
     currentParent: computed(() => model.value.currentParent),
     currentFrame: computed(() => model.value.currentFrame),
     currentPathIds: computed(() => model.value.currentPathIds),
     currentChildIds: computed(() => model.value.currentChildIds),
-    sourceImageUrl: computed(() => model.value.sourceImageUrl),
     workingImageUrl: computed(() => model.value.workingImageUrl),
     comparePair: computed(() => model.value.comparePair),
     nodeCount: computed(() => model.value.nodeCount)

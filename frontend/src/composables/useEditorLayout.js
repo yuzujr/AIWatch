@@ -25,7 +25,6 @@ export function useEditorLayout() {
   const layoutMode = computed(() => resolveEditorLayout(viewportWidth.value))
 
   return {
-    viewportWidth,
     layoutMode
   }
 }
