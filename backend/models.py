@@ -1,13 +1,18 @@
-from datetime import datetime
+from datetime import datetime, timezone
+
 from flask_sqlalchemy import SQLAlchemy
 
 
 db = SQLAlchemy()
 
 
+def _utcnow():
+    return datetime.now(timezone.utc)
+
+
 class TimestampMixin:
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
-    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    created_at = db.Column(db.DateTime, default=_utcnow)
+    updated_at = db.Column(db.DateTime, default=_utcnow, onupdate=_utcnow)
 
 
 class Project(db.Model, TimestampMixin):
@@ -28,7 +33,7 @@ class Frame(db.Model):
     project_id = db.Column(db.Integer, db.ForeignKey('project.id'), nullable=False, index=True)
     frame_index = db.Column(db.Integer, nullable=False)
     frame_url = db.Column(db.String(500), nullable=False)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    created_at = db.Column(db.DateTime, default=_utcnow)
 
 
 class EditResult(db.Model):
@@ -41,4 +46,4 @@ class EditResult(db.Model):
     output_url = db.Column(db.String(500), nullable=False)
     prompt = db.Column(db.Text)
     selection_json = db.Column(db.Text)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    created_at = db.Column(db.DateTime, default=_utcnow)

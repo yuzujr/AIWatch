@@ -31,7 +31,7 @@ cd backend
 python -m venv .venv
 source .venv/bin/activate   # Windows 用 .venv\\Scripts\\activate
 pip install -r requirements.txt
-python seed.py              # 初始化数据库
+python init_db.py           # 初始化数据库
 python app.py
 ```
 
@@ -51,7 +51,7 @@ python app.py
 
 说明：
 - 这是标准 SQLite 绝对路径写法（4 个 `/`，其中前 3 个属于协议，最后 1 个是绝对路径开头）。
-- 不依赖当前工作目录，避免 `python seed.py` 与 `python app.py` 在不同 cwd 下指向不同文件。
+- 不依赖当前工作目录，避免 `python init_db.py` 与 `python app.py` 在不同 cwd 下指向不同文件。
 
 ## 常见报错排查
 

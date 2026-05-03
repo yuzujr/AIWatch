@@ -24,10 +24,7 @@ def save_upload(file_storage, project_id: int, kind: str) -> tuple[Path, str]:
     ext = Path(original_name).suffix.lower()
     filename = f'project_{project_id}_{int(time.time())}_{uuid4().hex[:8]}{ext}'
 
-    if kind == 'image':
-      target_dir = UPLOAD_DIR
-    else:
-      target_dir = UPLOAD_DIR
+    target_dir = UPLOAD_DIR
 
     target_path = target_dir / filename
     file_storage.save(target_path)

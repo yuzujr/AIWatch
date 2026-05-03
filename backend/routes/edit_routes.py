@@ -1,29 +1,14 @@
 import json
+import mimetypes
 from pathlib import Path
-from urllib.parse import unquote, urlparse
-from flask import Blueprint, jsonify, request
-from config import BASE_DIR, STATIC_DIR
+
+from flask import Blueprint, request, send_file
+
 from models import db, Project, Frame, EditResult
 from services.image_edit_service import fake_ai_edit
+from utils import success, fail, local_path_from_url
 
 edit_bp = Blueprint('edit', __name__)
-
-
-def success(data=None, message='ok'):
-    return jsonify({'code': 0, 'message': message, 'data': data})
-
-
-def fail(message='error', status=400):
-    return jsonify({'code': 1, 'message': message, 'data': None}), status
-
-
-def local_path_from_url(url: str) -> Path:
-    relative = unquote(urlparse(url).path).lstrip('/')
-    candidate = (BASE_DIR / relative).resolve()
-    static_root = STATIC_DIR.resolve()
-    if not candidate.is_relative_to(static_root):
-        raise ValueError('图片地址非法')
-    return candidate
 
 
 def resolve_image_source_url(project: Project, parent_result_id: int | None) -> str:
@@ -144,3 +129,28 @@ def edit_frame():
         'parent_result_id': result.parent_result_id,
         'output_url': output_url,
     })
+
+
+@edit_bp.get('/api/edit/results/<int:result_id>/download')
+def download_result(result_id: int):
+    result = db.session.get(EditResult, result_id)
+    if not result:
+        return fail('编辑结果不存在', 404)
+
+    try:
+        file_path = local_path_from_url(result.output_url)
+    except ValueError:
+        return fail('文件路径非法', 400)
+
+    if not file_path.exists():
+        return fail('文件不存在', 404)
+
+    mime_type = mimetypes.guess_type(str(file_path))[0] or 'application/octet-stream'
+    download_name = file_path.name
+
+    return send_file(
+        file_path,
+        mimetype=mime_type,
+        as_attachment=True,
+        download_name=download_name,
+    )

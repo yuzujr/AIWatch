@@ -1,3 +1,5 @@
+import logging
+
 from flask import Flask, jsonify
 from flask_cors import CORS
 from sqlalchemy import inspect, text
@@ -5,6 +7,8 @@ from config import Config, BASE_DIR, DATABASE_DIR, DATABASE_PATH
 from models import db
 from routes.project_routes import project_bp
 from routes.edit_routes import edit_bp
+
+logger = logging.getLogger(__name__)
 
 
 def ensure_edit_result_schema() -> None:
@@ -30,12 +34,12 @@ def create_app() -> Flask:
     app.config['SQLALCHEMY_DATABASE_URI'] = sqlite_uri
 
     # 调试信息：确认最终数据库路径和目录权限
-    print(f"[DB DEBUG] BASE_DIR={BASE_DIR}")
-    print(f"[DB DEBUG] DATABASE_DIR={DATABASE_DIR.resolve()}")
-    print(f"[DB DEBUG] DATABASE_PATH={DATABASE_PATH.resolve()}")
-    print(f"[DB DEBUG] SQLALCHEMY_DATABASE_URI={app.config['SQLALCHEMY_DATABASE_URI']}")
-    print(f"[DB DEBUG] DATABASE_DIR_EXISTS={DATABASE_DIR.exists()}")
-    print(f"[DB DEBUG] DATABASE_DIR_IS_DIR={DATABASE_DIR.is_dir()}")
+    logger.debug(f"BASE_DIR={BASE_DIR}")
+    logger.debug(f"DATABASE_DIR={DATABASE_DIR.resolve()}")
+    logger.debug(f"DATABASE_PATH={DATABASE_PATH.resolve()}")
+    logger.debug(f"SQLALCHEMY_DATABASE_URI={app.config['SQLALCHEMY_DATABASE_URI']}")
+    logger.debug(f"DATABASE_DIR_EXISTS={DATABASE_DIR.exists()}")
+    logger.debug(f"DATABASE_DIR_IS_DIR={DATABASE_DIR.is_dir()}")
 
     CORS(app)
     db.init_app(app)

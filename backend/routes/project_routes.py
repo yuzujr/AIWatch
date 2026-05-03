@@ -1,7 +1,7 @@
 import os
-from urllib.parse import unquote, urlparse
-from flask import Blueprint, jsonify, request
-from config import BASE_DIR, STATIC_DIR
+
+from flask import Blueprint, request
+
 from models import db, Project, Frame, EditResult
 from services.frame_service import (
     FrameExtractionDependencyError,
@@ -12,16 +12,9 @@ from services.frame_service import (
     generate_demo_frames,
 )
 from services.storage_service import save_upload, ALLOWED_IMAGE_EXTS, ALLOWED_VIDEO_EXTS
+from utils import success, fail, local_path_from_url
 
 project_bp = Blueprint('project', __name__)
-
-
-def success(data=None, message='ok'):
-    return jsonify({'code': 0, 'message': message, 'data': data})
-
-
-def fail(message='error', status=400):
-    return jsonify({'code': 1, 'message': message, 'data': None}), status
 
 
 def get_project_or_404(project_id: int):
@@ -29,15 +22,6 @@ def get_project_or_404(project_id: int):
     if not project:
         return None, fail('项目不存在', 404)
     return project, None
-
-
-def local_path_from_url(url: str):
-    relative = unquote(urlparse(url).path).lstrip('/')
-    candidate = (BASE_DIR / relative).resolve()
-    static_root = STATIC_DIR.resolve()
-    if not candidate.is_relative_to(static_root):
-        return None
-    return candidate
 
 
 def remove_project_files(project: Project) -> None:
@@ -57,9 +41,11 @@ def remove_project_files(project: Project) -> None:
             file_urls.add(result.output_url)
 
     for url in file_urls:
-        path = local_path_from_url(url)
-        if path:
+        try:
+            path = local_path_from_url(url)
             path.unlink(missing_ok=True)
+        except ValueError:
+            pass
 
 
 @project_bp.post('/api/projects')
