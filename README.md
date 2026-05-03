@@ -2,6 +2,16 @@
 
 基于 **Vue 3 + Vite + Pinia + Vue Router** 与 **Flask + SQLAlchemy + Pillow** 的前后端分离 AIGC 编辑工作台。
 
+**首页**
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/0533a547-771e-4b42-b931-1409bcf9065a" />
+
+**新建项目**
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/f91fea25-95b9-4115-826b-3e05de4fe99d" />
+
+**编辑区**
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/eb3a1b1f-0b7e-4fa9-baa1-6f406ac8e30c" />
+
+
 ## 功能范围
 
 ### 核心编辑
