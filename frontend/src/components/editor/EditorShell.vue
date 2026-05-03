@@ -43,6 +43,7 @@
         :current-node="currentNode"
         :parent-node="currentParent"
         :current-children-count="currentChildrenCount"
+        :project-id="project?.id ?? null"
         :selection="selection"
         :processing="processing"
         :error="error"

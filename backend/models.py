@@ -47,3 +47,12 @@ class EditResult(db.Model):
     prompt = db.Column(db.Text)
     selection_json = db.Column(db.Text)
     created_at = db.Column(db.DateTime, default=_utcnow)
+
+
+class PromptTemplate(db.Model):
+    __tablename__ = 'prompt_template'
+
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(255), nullable=False)
+    content = db.Column(db.Text, nullable=False)
+    created_at = db.Column(db.DateTime, default=_utcnow)

@@ -30,6 +30,7 @@
 
       <BranchComposer
         :current-node="currentNode"
+        :project-id="projectId"
         :selection="selection"
         :processing="processing"
         :error="error"
@@ -49,6 +50,7 @@ const props = defineProps({
   currentNode: { type: Object, default: null },
   parentNode: { type: Object, default: null },
   currentChildrenCount: { type: Number, default: 0 },
+  projectId: { type: Number, default: null },
   selection: { type: Object, default: null },
   processing: { type: Boolean, default: false },
   error: { type: String, default: '' }

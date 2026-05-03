@@ -7,6 +7,7 @@ from config import Config, BASE_DIR, DATABASE_DIR, DATABASE_PATH
 from models import db
 from routes.project_routes import project_bp
 from routes.edit_routes import edit_bp
+from routes.prompt_routes import prompt_bp
 
 logger = logging.getLogger(__name__)
 
@@ -46,6 +47,7 @@ def create_app() -> Flask:
 
     app.register_blueprint(project_bp)
     app.register_blueprint(edit_bp)
+    app.register_blueprint(prompt_bp)
 
     with app.app_context():
         db.create_all()
